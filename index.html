@@ -459,12 +459,12 @@ const WEAPONS={
 const CHEST_POOL=['revolver','m4','shotgun','uzi'];
 
 const DIFFS=[
-  {name:'ЛЁГКИЙ',hp:1,dmg:1,count:1,dark:0,clips:Infinity,react:1,sight:1,
-   desc:'Стандартный баланс: бесконечный запас обойм, темноты нет.'},
-  {name:'СРЕДНИЙ',hp:1.6,dmg:1.5,count:1.12,dark:0,clips:Infinity,react:.82,sight:1.05,
-   desc:'Больше HP у врагов и выше их урон, реакция быстрее. Темноты нет.'},
-  {name:'СЛОЖНЫЙ',hp:1.7,dmg:1.6,count:1.25,dark:.9,clips:1,react:.68,sight:.74,
-   desc:'ПОЛНАЯ ТЕМНОТА + фонарик [F]. Ограниченные обоймы. Свет фонарика выдаёт тебя.'}
+{name:'ЛЁГКИЙ',hp:0.7,dmg:0.65,count:0.8,dark:0,clips:Infinity,react:1.2,sight:0.9,playerHp:1.5,playerDmg:1.25,
+desc:'Враги слабее (-30% HP, -35% урон), их меньше. Игрок получает +50% HP и +25% урона. Бесконечные обоймы.'},
+{name:'СРЕДНИЙ',hp:1.6,dmg:1.5,count:1.12,dark:0,clips:Infinity,react:.82,sight:1.05,playerHp:1,playerDmg:1,
+desc:'Больше HP у врагов и выше их урон, реакция быстрее. Темноты нет.'},
+{name:'СЛОЖНЫЙ',hp:1.7,dmg:1.6,count:1.25,dark:.9,clips:1,react:.68,sight:.74,playerHp:1,playerDmg:1,
+desc:'ПОЛНАЯ ТЕМНОТА + фонарик [F]. Ограниченные обоймы. Свет фонарика выдаёт тебя.'}
 ];
 const STATE={diff:0,shadows:true,running:false,paused:false,level:0,unlocked:1,totalScore:0};
 const D=()=>DIFFS[STATE.diff];
@@ -662,9 +662,9 @@ function loadLevel(i){
   totalEnemies=enemies.length;
   seedAmbient();
   const c=tileC(spawnTile.x,spawnTile.y);
-  player={x:c.x,y:c.y,floor:0,angle:-Math.PI/2,hp:100,maxHp:100,keys:0,
-    w:{id:'pistol',ammo:WEAPONS.pistol.mag,reserve:reserveFor('pistol')},
-    torch:false,speed:3.35,r:11,alive:true,inv:0,spin:0,spinSnd:false};
+player={x:c.x,y:c.y,floor:0,angle:-Math.PI/2,hp:100*D().playerHp,maxHp:100*D().playerHp,keys:0,
+w:{id:'pistol',ammo:WEAPONS.pistol.mag,reserve:reserveFor('pistol')},
+torch:false,speed:3.35,r:11,alive:true,inv:0,spin:0,spinSnd:false};
   camX=player.x-viewW/2;camY=player.y-viewH/2;clampCam(true);
   bakeAll();
   el('lvlName').textContent=LV.name;
@@ -1127,9 +1127,9 @@ function enemyFire(e){
   alertNoise(e.x,e.y,e.f,360);
 }
 function damageEnemy(e,b){
-  const W=WEAPONS[b.wpn]||WEAPONS.pistol;
-  const t=clamp(b.traveled/Math.max(1,b.range),0,1);
-  let dmg=b.dmg*(1-(1-b.falloff)*t);
+const W=WEAPONS[b.wpn]||WEAPONS.pistol;
+const t=clamp(b.traveled/Math.max(1,b.range),0,1);
+let dmg=b.dmg*(1-(1-b.falloff)*t)*D().playerDmg;
   let ric=false;
   if(e.armor>0){
     let arm=e.armor*(e.overheat>0?.35:1);
